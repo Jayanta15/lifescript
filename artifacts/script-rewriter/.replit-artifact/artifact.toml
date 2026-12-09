@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "MyScript"
+description = "An immersive voice narrative game about rewriting people-pleasing patterns, with turn-level AI evaluation and developer observability."
+version = "1.0.0"
+id = "artifacts/script-rewriter"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18608
+
+[services.development]
+run = "pnpm --filter @workspace/script-rewriter run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/script-rewriter", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/script-rewriter/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18608"
+BASE_PATH = "/"

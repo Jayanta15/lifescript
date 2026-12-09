@@ -1,0 +1,205 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+servers:
+  - url: /api
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HealthStatus" }
+  /sessions:
+    post:
+      operationId: startSession
+      responses:
+        "201":
+          description: New game
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GameSession" }
+  /sessions/{sessionId}:
+    get:
+      operationId: getSession
+      parameters:
+        - { name: sessionId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Current game
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GameSession" }
+  /sessions/{sessionId}/turns:
+    post:
+      operationId: submitTurn
+      parameters:
+        - { name: sessionId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TurnInput" }
+      responses:
+        "200":
+          description: Evaluated turn and voice
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TurnResult" }
+  /traces:
+    get:
+      operationId: getTraces
+      responses:
+        "200":
+          description: Last 20 traces belonging to this browser
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/TurnTrace" }
+  /traces/{turnId}:
+    patch:
+      operationId: updateTrace
+      parameters:
+        - { name: turnId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TraceUpdate" }
+      responses:
+        "200":
+          description: Updated trace
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TurnTrace" }
+  /speech:
+    post:
+      operationId: generateSpeech
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SpeechInput" }
+      responses:
+        "200":
+          description: AI generated speech
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SpeechResult" }
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string }
+    Evaluation:
+      type: object
+      required: [detected_ego_state, script_broken, autonomy_delta, inner_voice_whisper, npc_reply, coaching_tip]
+      properties:
+        detected_ego_state: { type: string, enum: ["Adapted Child", "Critical Parent", "Rebellious Child", "Grounded Adult"] }
+        script_broken: { type: boolean }
+        autonomy_delta: { type: number }
+        inner_voice_whisper: { type: string }
+        npc_reply: { type: string }
+        coaching_tip: { type: string }
+    Message:
+      type: object
+      required: [role, content]
+      properties:
+        role: { type: string, enum: [user, assistant] }
+        content: { type: string }
+    GameSession:
+      type: object
+      required: [session_id, autonomy, turn_count, status, messages, inner_voice_whisper, session_cost_usd]
+      properties:
+        session_id: { type: string }
+        autonomy: { type: number }
+        turn_count: { type: integer }
+        status: { type: string, enum: [playing, won, ended] }
+        messages:
+          type: array
+          items: { $ref: "#/components/schemas/Message" }
+        inner_voice_whisper: { type: string }
+        session_cost_usd: { type: number }
+        redecision: { type: string }
+    TurnInput:
+      type: object
+      required: [turn_id, transcript, input_mode, stt_ms]
+      properties:
+        turn_id: { type: string, format: uuid }
+        transcript: { type: string, minLength: 1, maxLength: 3000 }
+        input_mode: { type: string, enum: [text, voice] }
+        stt_ms: { type: number, minimum: 0, maximum: 120000 }
+        audio_enabled: { type: boolean, default: true }
+    Heuristics:
+      type: object
+      required: [word_count, apology_count, filler_words_detected]
+      properties:
+        word_count: { type: integer }
+        apology_count: { type: integer }
+        filler_words_detected:
+          type: array
+          items: { type: string }
+    TurnTrace:
+      type: object
+      required: [session_id, turn_id, timestamp, raw_transcript, input_mode, heuristics, stt_ms, llm_ms, tts_ms, total_turn_ms, prompt_tokens, completion_tokens, estimated_cost_usd, guardrail_status, guardrail_reasons, raw_llm_output, feedback, timing_status, model, cost_basis]
+      properties:
+        session_id: { type: string }
+        turn_id: { type: string }
+        timestamp: { type: string }
+        raw_transcript: { type: string }
+        input_mode: { type: string }
+        heuristics: { $ref: "#/components/schemas/Heuristics" }
+        stt_ms: { type: number }
+        llm_ms: { type: number }
+        tts_ms: { type: number }
+        total_turn_ms: { type: ["number", "null"] }
+        prompt_tokens: { type: integer }
+        completion_tokens: { type: integer }
+        estimated_cost_usd: { type: number }
+        guardrail_status: { type: string, enum: [PASS, FLAGGED] }
+        guardrail_reasons:
+          type: array
+          items: { type: string }
+        raw_llm_output: { type: string }
+        evaluation: { $ref: "#/components/schemas/Evaluation" }
+        feedback: { type: ["string", "null"], enum: [up, down, null] }
+        timing_status: { type: string, enum: [awaiting_playback, playing, text_only, playback_failed, failed] }
+        model: { type: string }
+        cost_basis: { type: string }
+        error: { type: string }
+        audio_error: { type: string }
+    TurnResult:
+      type: object
+      required: [session, evaluation, trace]
+      properties:
+        session: { $ref: "#/components/schemas/GameSession" }
+        evaluation: { $ref: "#/components/schemas/Evaluation" }
+        trace: { $ref: "#/components/schemas/TurnTrace" }
+        audio_base64: { type: string }
+        audio_mime: { type: string }
+        audio_error: { type: string }
+    TraceUpdate:
+      type: object
+      properties:
+        feedback: { type: string, enum: [up, down] }
+        total_turn_ms: { type: number, minimum: 0, maximum: 300000 }
+        timing_status: { type: string, enum: [playing, text_only, playback_failed] }
+    SpeechInput:
+      type: object
+      required: [text, voice]
+      properties:
+        text: { type: string, minLength: 1, maxLength: 500 }
+        voice: { type: string, enum: [marcus, inner] }
+    SpeechResult:
+      type: object
+      required: [audio_base64, audio_mime]
+      properties:
+        audio_base64: { type: string }
+        audio_mime: { type: string }
