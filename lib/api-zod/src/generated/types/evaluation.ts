@@ -13,4 +13,6 @@ export interface Evaluation {
   inner_voice_whisper: string;
   npc_reply: string;
   coaching_tip: string;
+  decision_insight?: string;
+  pro_phrasing?: string;
 }

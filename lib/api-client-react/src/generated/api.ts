@@ -24,8 +24,15 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AnalyticsSummary,
+  BenchmarkSubscribeInput,
+  BenchmarkSubscribeResult,
+  ChapterBenchmark,
+  ChapterSummary,
   GameSession,
+  GetAnalyticsSummaryParams,
   HealthStatus,
+  SessionStartInput,
   SpeechInput,
   SpeechResult,
   TraceUpdate,
@@ -175,6 +182,100 @@ export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, 
 
 
 
+export const getListChaptersUrl = () => {
+
+
+
+
+  return `/api/chapters`
+}
+
+export const listChapters = async ( options?: Parameters<typeof customFetch>[1]): Promise<ChapterSummary[]> => {
+
+  return customFetch<ChapterSummary[]>(getListChaptersUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListChaptersQueryKey = () => {
+    return [
+    `/api/chapters`
+    ] as const;
+    }
+
+
+export const getListChaptersQueryOptions = <TData = Awaited<ReturnType<typeof listChapters>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listChapters>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListChaptersQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listChapters>>> = ({ signal }) => listChapters({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listChapters>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListChaptersQueryResult = NonNullable<Awaited<ReturnType<typeof listChapters>>>
+export type ListChaptersQueryError = ErrorType<unknown>
+
+
+export function useListChapters<TData = Awaited<ReturnType<typeof listChapters>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listChapters>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listChapters>>,
+          TError,
+          Awaited<ReturnType<typeof listChapters>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListChapters<TData = Awaited<ReturnType<typeof listChapters>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listChapters>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listChapters>>,
+          TError,
+          Awaited<ReturnType<typeof listChapters>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListChapters<TData = Awaited<ReturnType<typeof listChapters>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listChapters>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListChapters<TData = Awaited<ReturnType<typeof listChapters>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listChapters>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListChaptersQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const getStartSessionUrl = () => {
 
 
@@ -183,14 +284,14 @@ export const getStartSessionUrl = () => {
   return `/api/sessions`
 }
 
-export const startSession = async ( options?: Parameters<typeof customFetch>[1]): Promise<GameSession> => {
+export const startSession = async (sessionStartInput?: SessionStartInput, options?: Parameters<typeof customFetch>[1]): Promise<GameSession> => {
 
   return customFetch<GameSession>(getStartSessionUrl(),
   {
     ...options,
-    method: 'POST'
-
-
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(sessionStartInput)
   }
 );}
 
@@ -201,8 +302,8 @@ export const startSession = async ( options?: Parameters<typeof customFetch>[1])
 export const getStartSessionMutationKey = () => ['startSession'] as const;
 
 export const getStartSessionMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startSession>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof startSession>>, TError,void, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startSession>>, TError,StartSessionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof startSession>>, TError,StartSessionMutationVariables, TContext> => {
 
 const mutationKey = getStartSessionMutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -214,10 +315,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof startSession>>, void> = () => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof startSession>>, StartSessionMutationVariables> = (props) => {
+          const {data} = props ?? {};
 
-
-          return  startSession(requestOptions)
+          return  startSession(data,requestOptions)
         }
 
 
@@ -228,16 +329,16 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type StartSessionMutationResult = NonNullable<Awaited<ReturnType<typeof startSession>>>
-
+    export type StartSessionMutationBody = BodyType<SessionStartInput> | undefined
     export type StartSessionMutationError = ErrorType<unknown>
-
+    export type StartSessionMutationVariables = {data?: BodyType<SessionStartInput>}
 
     export const useStartSession = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startSession>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startSession>>, TError,StartSessionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof startSession>>,
         TError,
-        void,
+        StartSessionMutationVariables,
         TContext
       > => {
       return useMutation(getStartSessionMutationOptions(options), queryClient);
@@ -635,5 +736,268 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getGenerateSpeechMutationOptions(options), queryClient);
+    }
+
+export const getGetAnalyticsSummaryUrl = (params?: GetAnalyticsSummaryParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/analytics/summary?${stringifiedParams}` : `/api/analytics/summary`
+}
+
+export const getAnalyticsSummary = async (params?: GetAnalyticsSummaryParams, options?: Parameters<typeof customFetch>[1]): Promise<AnalyticsSummary> => {
+
+  return customFetch<AnalyticsSummary>(getGetAnalyticsSummaryUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAnalyticsSummaryQueryKey = (params?: GetAnalyticsSummaryParams,) => {
+    return [
+    `/api/analytics/summary`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetAnalyticsSummaryQueryOptions = <TData = Awaited<ReturnType<typeof getAnalyticsSummary>>, TError = ErrorType<unknown>>(params?: GetAnalyticsSummaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAnalyticsSummary>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAnalyticsSummaryQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAnalyticsSummary>>> = ({ signal }) => getAnalyticsSummary(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAnalyticsSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetAnalyticsSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getAnalyticsSummary>>>
+export type GetAnalyticsSummaryQueryError = ErrorType<unknown>
+
+
+export function useGetAnalyticsSummary<TData = Awaited<ReturnType<typeof getAnalyticsSummary>>, TError = ErrorType<unknown>>(
+ params: undefined |  GetAnalyticsSummaryParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAnalyticsSummary>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAnalyticsSummary>>,
+          TError,
+          Awaited<ReturnType<typeof getAnalyticsSummary>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAnalyticsSummary<TData = Awaited<ReturnType<typeof getAnalyticsSummary>>, TError = ErrorType<unknown>>(
+ params?: GetAnalyticsSummaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAnalyticsSummary>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAnalyticsSummary>>,
+          TError,
+          Awaited<ReturnType<typeof getAnalyticsSummary>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAnalyticsSummary<TData = Awaited<ReturnType<typeof getAnalyticsSummary>>, TError = ErrorType<unknown>>(
+ params?: GetAnalyticsSummaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAnalyticsSummary>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetAnalyticsSummary<TData = Awaited<ReturnType<typeof getAnalyticsSummary>>, TError = ErrorType<unknown>>(
+ params?: GetAnalyticsSummaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAnalyticsSummary>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetAnalyticsSummaryQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetChapterBenchmarkUrl = (chapterId: string,) => {
+
+
+
+
+  return `/api/analytics/chapter/${chapterId}`
+}
+
+export const getChapterBenchmark = async (chapterId: string, options?: Parameters<typeof customFetch>[1]): Promise<ChapterBenchmark> => {
+
+  return customFetch<ChapterBenchmark>(getGetChapterBenchmarkUrl(chapterId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetChapterBenchmarkQueryKey = (chapterId: string,) => {
+    return [
+    `/api/analytics/chapter/${chapterId}`
+    ] as const;
+    }
+
+
+export const getGetChapterBenchmarkQueryOptions = <TData = Awaited<ReturnType<typeof getChapterBenchmark>>, TError = ErrorType<unknown>>(chapterId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getChapterBenchmark>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetChapterBenchmarkQueryKey(chapterId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getChapterBenchmark>>> = ({ signal }) => getChapterBenchmark(chapterId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: chapterId !== null && chapterId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getChapterBenchmark>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetChapterBenchmarkQueryResult = NonNullable<Awaited<ReturnType<typeof getChapterBenchmark>>>
+export type GetChapterBenchmarkQueryError = ErrorType<unknown>
+
+
+export function useGetChapterBenchmark<TData = Awaited<ReturnType<typeof getChapterBenchmark>>, TError = ErrorType<unknown>>(
+ chapterId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getChapterBenchmark>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getChapterBenchmark>>,
+          TError,
+          Awaited<ReturnType<typeof getChapterBenchmark>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetChapterBenchmark<TData = Awaited<ReturnType<typeof getChapterBenchmark>>, TError = ErrorType<unknown>>(
+ chapterId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getChapterBenchmark>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getChapterBenchmark>>,
+          TError,
+          Awaited<ReturnType<typeof getChapterBenchmark>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetChapterBenchmark<TData = Awaited<ReturnType<typeof getChapterBenchmark>>, TError = ErrorType<unknown>>(
+ chapterId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getChapterBenchmark>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetChapterBenchmark<TData = Awaited<ReturnType<typeof getChapterBenchmark>>, TError = ErrorType<unknown>>(
+ chapterId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getChapterBenchmark>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetChapterBenchmarkQueryOptions(chapterId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSubscribeBenchmarkUrl = () => {
+
+
+
+
+  return `/api/benchmarks/subscribe`
+}
+
+export const subscribeBenchmark = async (benchmarkSubscribeInput: BenchmarkSubscribeInput, options?: Parameters<typeof customFetch>[1]): Promise<BenchmarkSubscribeResult> => {
+
+  return customFetch<BenchmarkSubscribeResult>(getSubscribeBenchmarkUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(benchmarkSubscribeInput)
+  }
+);}
+
+
+
+
+
+export const getSubscribeBenchmarkMutationKey = () => ['subscribeBenchmark'] as const;
+
+export const getSubscribeBenchmarkMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof subscribeBenchmark>>, TError,SubscribeBenchmarkMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof subscribeBenchmark>>, TError,SubscribeBenchmarkMutationVariables, TContext> => {
+
+const mutationKey = getSubscribeBenchmarkMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof subscribeBenchmark>>, SubscribeBenchmarkMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  subscribeBenchmark(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SubscribeBenchmarkMutationResult = NonNullable<Awaited<ReturnType<typeof subscribeBenchmark>>>
+    export type SubscribeBenchmarkMutationBody = BodyType<BenchmarkSubscribeInput>
+    export type SubscribeBenchmarkMutationError = ErrorType<unknown>
+    export type SubscribeBenchmarkMutationVariables = {data: BodyType<BenchmarkSubscribeInput>}
+
+    export const useSubscribeBenchmark = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof subscribeBenchmark>>, TError,SubscribeBenchmarkMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof subscribeBenchmark>>,
+        TError,
+        SubscribeBenchmarkMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSubscribeBenchmarkMutationOptions(options), queryClient);
     }
 

@@ -13,4 +13,5 @@ export interface SpeechInput {
      */
   text: string;
   voice: SpeechInputVoice;
+  chapter_id?: string;
 }

@@ -114,7 +114,7 @@ export function TelemetryDrawer({
       <div
         className={cn(
           "fixed inset-x-0 bottom-0 z-40 max-h-[72dvh] overflow-y-auto border-t border-border bg-[hsl(258_22%_6%/0.96)] backdrop-blur-xl transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)]",
-          open ? "translate-y-0" : "pointer-events-none translate-y-full",
+          open ? "translate-y-0" : "hidden",
         )}
         data-testid="drawer-telemetry"
         aria-hidden={!open}
@@ -145,7 +145,7 @@ export function TelemetryDrawer({
             <div className="rounded-lg border border-dashed border-border px-6 py-10 text-center" data-testid="empty-traces">
               <p className="font-display text-lg italic text-foreground/80">No turns traced yet.</p>
               <p className="mt-1 font-mono text-[11px] text-muted-foreground">
-                Speak or type your first reply to Marcus. Each real turn appears here with its latency, cost and evaluation.
+                Speak or type your first reply in any chapter. Each real turn appears here with its latency, cost, and evaluation.
               </p>
             </div>
           ) : (

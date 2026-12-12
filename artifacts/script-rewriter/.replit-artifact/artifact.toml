@@ -1,6 +1,6 @@
 kind = "web"
 previewPath = "/"
-title = "MyScript"
+title = "Life Script"
 description = "An immersive voice narrative game about rewriting people-pleasing patterns, with turn-level AI evaluation and developer observability."
 version = "1.0.0"
 id = "artifacts/script-rewriter"

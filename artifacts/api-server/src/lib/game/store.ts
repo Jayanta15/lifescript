@@ -1,20 +1,35 @@
 import { randomUUID } from "node:crypto";
 import type { Evaluation } from "./guardrails";
+import { getChapter } from "./chapters";
 
-export const OPENING = "Hey, you're still here! Listen, I've got a bit of a situation. That presentation for Monday? I haven't quite finished it. You're so much better at this stuff. Could you just take it home and polish it over the weekend? I'd really owe you one.";
+export interface TurnReview {
+  turn_number: number;
+  player_line: string;
+  npc_reply: string;
+  detected_ego_state: Evaluation["detected_ego_state"];
+  autonomy_delta: number;
+  autonomy_after: number;
+  script_broken: boolean;
+  coaching_tip: string;
+  decision_insight?: string;
+  pro_phrasing?: string;
+}
 
 export interface Session {
   session_id: string;
+  chapter_id: string;
   autonomy: number;
   turn_count: number;
   status: "playing" | "won" | "ended";
   messages: { role: "user" | "assistant"; content: string }[];
+  turn_history: TurnReview[];
   inner_voice_whisper: string;
   session_cost_usd: number;
   redecision?: string;
 }
 export interface Trace {
   session_id: string;
+  chapter_id?: string;
   turn_id: string;
   timestamp: string;
   raw_transcript: string;
@@ -52,16 +67,22 @@ export function saveTrace(owner: string, trace: Trace) {
   traces.push({ owner, trace });
   if (traces.length > 20) traces.shift();
 }
-export function createSession(owner: string) {
+export function createSession(owner: string, chapterId?: string) {
   for (const [id, value] of sessions) if (value.expires < Date.now()) sessions.delete(id);
   if (sessions.size >= 1000) {
     const oldest = sessions.keys().next().value;
     if (oldest) sessions.delete(oldest);
   }
+  const chapter = getChapter(chapterId);
   const session: Session = {
-    session_id: randomUUID(), autonomy: 20, turn_count: 0, status: "playing",
-    messages: [{ role: "assistant", content: OPENING }],
-    inner_voice_whisper: "If you say no, they won't like you.",
+    session_id: randomUUID(),
+    chapter_id: chapter.id,
+    autonomy: 20,
+    turn_count: 0,
+    status: "playing",
+    messages: [{ role: "assistant", content: chapter.opening_line }],
+    turn_history: [],
+    inner_voice_whisper: chapter.initial_whisper,
     session_cost_usd: 0,
   };
   sessions.set(session.session_id, { owner, session, expires: Date.now() + 24 * 60 * 60 * 1000, busy: false, usedTurns: new Set() });

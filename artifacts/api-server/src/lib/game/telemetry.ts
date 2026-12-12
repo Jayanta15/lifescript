@@ -37,7 +37,7 @@ export function exportTurn(trace: Trace, llmStart: Date, llmEnd: Date, ttsStart?
       input: { transcript: trace.raw_transcript, heuristics: trace.heuristics },
       output: trace.evaluation ?? trace.raw_llm_output,
       metadata: {
-        session_id: trace.session_id, turn_id: trace.turn_id,
+        session_id: trace.session_id, chapter_id: trace.chapter_id, turn_id: trace.turn_id,
         detected_ego_state: trace.evaluation?.detected_ego_state,
         script_broken: trace.evaluation?.script_broken,
         guardrail_status: trace.guardrail_status,

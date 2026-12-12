@@ -14,9 +14,25 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/HealthStatus" }
+  /chapters:
+    get:
+      operationId: listChapters
+      responses:
+        "200":
+          description: Playable Life Script chapters
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ChapterSummary" }
   /sessions:
     post:
       operationId: startSession
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SessionStartInput" }
       responses:
         "201":
           description: New game
@@ -91,6 +107,42 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/SpeechResult" }
+  /analytics/summary:
+    get:
+      operationId: getAnalyticsSummary
+      parameters:
+        - { name: profile, in: query, required: false, schema: { type: string, enum: [tutorial, markets, corporate, founders] } }
+      responses:
+        "200":
+          description: Anonymized aggregate analytics across profiles and rooms
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AnalyticsSummary" }
+  /analytics/chapter/{chapterId}:
+    get:
+      operationId: getChapterBenchmark
+      parameters:
+        - { name: chapterId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Peer benchmark metrics for a single chapter
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ChapterBenchmark" }
+  /benchmarks/subscribe:
+    post:
+      operationId: subscribeBenchmark
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BenchmarkSubscribeInput" }
+      responses:
+        "201":
+          description: Subscribed to benchmark report
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BenchmarkSubscribeResult" }
 components:
   schemas:
     HealthStatus:
@@ -98,6 +150,38 @@ components:
       required: [status]
       properties:
         status: { type: string }
+    ChapterSummary:
+      type: object
+      required: [id, number, track, title, berne_game, category, npc_name, npc_role, npc_initial, setting, cta_label, intro_paragraphs, driver, injunction, program, decision_lens_title, decision_lens_summary, game_theory_hook, old_script, win_summary, loss_summary]
+      properties:
+        id: { type: string }
+        number: { type: integer }
+        track: { type: string, enum: [tutorial, markets, corporate, founders] }
+        title: { type: string }
+        berne_game: { type: string }
+        category: { type: string }
+        npc_name: { type: string }
+        npc_role: { type: string }
+        npc_initial: { type: string }
+        setting: { type: string }
+        cta_label: { type: string }
+        intro_paragraphs:
+          type: array
+          items: { type: string }
+        driver: { type: string }
+        injunction: { type: string }
+        program: { type: string }
+        decision_lens_title: { type: string }
+        decision_lens_summary: { type: string }
+        game_theory_hook: { type: string }
+        old_script: { type: string }
+        win_summary: { type: string }
+        loss_summary: { type: string }
+    SessionStartInput:
+      type: object
+      properties:
+        chapter_id: { type: string }
+        profile: { type: string, enum: [tutorial, markets, corporate, founders] }
     Evaluation:
       type: object
       required: [detected_ego_state, script_broken, autonomy_delta, inner_voice_whisper, npc_reply, coaching_tip]
@@ -108,6 +192,22 @@ components:
         inner_voice_whisper: { type: string }
         npc_reply: { type: string }
         coaching_tip: { type: string }
+        decision_insight: { type: string }
+        pro_phrasing: { type: string }
+    TurnReview:
+      type: object
+      required: [turn_number, player_line, npc_reply, detected_ego_state, autonomy_delta, autonomy_after, script_broken, coaching_tip]
+      properties:
+        turn_number: { type: integer }
+        player_line: { type: string }
+        npc_reply: { type: string }
+        detected_ego_state: { type: string, enum: ["Adapted Child", "Critical Parent", "Rebellious Child", "Grounded Adult"] }
+        autonomy_delta: { type: number }
+        autonomy_after: { type: number }
+        script_broken: { type: boolean }
+        coaching_tip: { type: string }
+        decision_insight: { type: string }
+        pro_phrasing: { type: string }
     Message:
       type: object
       required: [role, content]
@@ -116,15 +216,19 @@ components:
         content: { type: string }
     GameSession:
       type: object
-      required: [session_id, autonomy, turn_count, status, messages, inner_voice_whisper, session_cost_usd]
+      required: [session_id, chapter_id, autonomy, turn_count, status, messages, turn_history, inner_voice_whisper, session_cost_usd]
       properties:
         session_id: { type: string }
+        chapter_id: { type: string }
         autonomy: { type: number }
         turn_count: { type: integer }
         status: { type: string, enum: [playing, won, ended] }
         messages:
           type: array
           items: { $ref: "#/components/schemas/Message" }
+        turn_history:
+          type: array
+          items: { $ref: "#/components/schemas/TurnReview" }
         inner_voice_whisper: { type: string }
         session_cost_usd: { type: number }
         redecision: { type: string }
@@ -151,6 +255,7 @@ components:
       required: [session_id, turn_id, timestamp, raw_transcript, input_mode, heuristics, stt_ms, llm_ms, tts_ms, total_turn_ms, prompt_tokens, completion_tokens, estimated_cost_usd, guardrail_status, guardrail_reasons, raw_llm_output, feedback, timing_status, model, cost_basis]
       properties:
         session_id: { type: string }
+        chapter_id: { type: string }
         turn_id: { type: string }
         timestamp: { type: string }
         raw_transcript: { type: string }
@@ -196,10 +301,99 @@ components:
       required: [text, voice]
       properties:
         text: { type: string, minLength: 1, maxLength: 500 }
-        voice: { type: string, enum: [marcus, inner] }
+        voice: { type: string, enum: [marcus, npc, inner] }
+        chapter_id: { type: string }
     SpeechResult:
       type: object
       required: [audio_base64, audio_mime]
       properties:
         audio_base64: { type: string }
         audio_mime: { type: string }
+    EgoStateStat:
+      type: object
+      required: [ego_state, count, pct]
+      properties:
+        ego_state: { type: string }
+        count: { type: integer }
+        pct: { type: number }
+    PressureHabits:
+      type: object
+      required: [avg_apologies_per_turn, avg_fillers_per_turn, avg_words_per_turn, win_avg_apologies, loss_avg_apologies, win_avg_fillers, loss_avg_fillers, voice_turn_pct]
+      properties:
+        avg_apologies_per_turn: { type: number }
+        avg_fillers_per_turn: { type: number }
+        avg_words_per_turn: { type: number }
+        win_avg_apologies: { type: number }
+        loss_avg_apologies: { type: number }
+        win_avg_fillers: { type: number }
+        loss_avg_fillers: { type: number }
+        voice_turn_pct: { type: number }
+    ProfileStat:
+      type: object
+      required: [profile, completed_sessions, rewrite_rate, avg_final_autonomy, most_common_trap]
+      properties:
+        profile: { type: string }
+        completed_sessions: { type: integer }
+        rewrite_rate: { type: number }
+        avg_final_autonomy: { type: number }
+        most_common_trap: { type: ["string", "null"] }
+    ChapterStat:
+      type: object
+      required: [chapter_id, title, track, berne_game, completed_sessions, rewrite_rate, avg_final_autonomy, most_common_trap, avg_apologies_per_turn, avg_fillers_per_turn]
+      properties:
+        chapter_id: { type: string }
+        title: { type: string }
+        track: { type: string }
+        berne_game: { type: string }
+        completed_sessions: { type: integer }
+        rewrite_rate: { type: number }
+        avg_final_autonomy: { type: number }
+        most_common_trap: { type: ["string", "null"] }
+        avg_apologies_per_turn: { type: number }
+        avg_fillers_per_turn: { type: number }
+    AnalyticsSummary:
+      type: object
+      required: [total_sessions, active_sessions, total_turns, rewrite_rate, avg_final_autonomy, most_common_trap, ego_state_breakdown, pressure_habits, by_profile, by_chapter, subscriber_count]
+      properties:
+        total_sessions: { type: integer }
+        active_sessions: { type: integer }
+        total_turns: { type: integer }
+        rewrite_rate: { type: number }
+        avg_final_autonomy: { type: number }
+        most_common_trap: { type: ["string", "null"] }
+        ego_state_breakdown:
+          type: array
+          items: { $ref: "#/components/schemas/EgoStateStat" }
+        pressure_habits: { $ref: "#/components/schemas/PressureHabits" }
+        by_profile:
+          type: array
+          items: { $ref: "#/components/schemas/ProfileStat" }
+        by_chapter:
+          type: array
+          items: { $ref: "#/components/schemas/ChapterStat" }
+        subscriber_count: { type: integer }
+    ChapterBenchmark:
+      type: object
+      required: [chapter_id, completed_sessions, enough_data, rewrite_rate, avg_final_autonomy, most_common_trap, avg_apologies_per_turn, avg_fillers_per_turn]
+      properties:
+        chapter_id: { type: string }
+        completed_sessions: { type: integer }
+        enough_data: { type: boolean }
+        rewrite_rate: { type: number }
+        avg_final_autonomy: { type: number }
+        most_common_trap: { type: ["string", "null"] }
+        avg_apologies_per_turn: { type: number }
+        avg_fillers_per_turn: { type: number }
+    BenchmarkSubscribeInput:
+      type: object
+      required: [email, profile]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        profile: { type: string, enum: [tutorial, markets, corporate, founders] }
+        chapter_id: { type: string }
+    BenchmarkSubscribeResult:
+      type: object
+      required: [subscribed, message]
+      properties:
+        subscribed: { type: boolean }
+        message: { type: string }

@@ -6,13 +6,16 @@
  */
 import type { GameSessionStatus } from './gameSessionStatus';
 import type { Message } from './message';
+import type { TurnReview } from './turnReview';
 
 export interface GameSession {
   session_id: string;
+  chapter_id: string;
   autonomy: number;
   turn_count: number;
   status: GameSessionStatus;
   messages: Message[];
+  turn_history: TurnReview[];
   inner_voice_whisper: string;
   session_cost_usd: number;
   redecision?: string;

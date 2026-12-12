@@ -4,7 +4,9 @@ import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
+import Library from '@/pages/library';
 import ChapterOne from '@/pages/chapter-one';
+import Insights from '@/pages/insights';
 import {
   Route,
   Switch,
@@ -16,11 +18,11 @@ const queryClient = new QueryClient();
 
 function Router() {
   return (
-    // Keep a shared shell (sidebar, navbar) outside the boundary so it
-    // survives a page crash.
     <RoutedErrorBoundary>
       <Switch>
-        <Route path="/" component={ChapterOne} />
+        <Route path="/" component={Library} />
+        <Route path="/chapter/:chapterId" component={ChapterOne} />
+        <Route path="/insights" component={Insights} />
         <Route component={NotFound} />
       </Switch>
     </RoutedErrorBoundary>

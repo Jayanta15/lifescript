@@ -1,4 +1,5 @@
 import OpenAI from "openai";
+import { getChapter, type OpenAIVoice } from "./chapters";
 
 // Same server-only client configuration as the Replit OpenAI integration.
 export const openai = new OpenAI({
@@ -10,14 +11,32 @@ export const openai = new OpenAI({
 
 export const MODEL = "gpt-6.1-sol";
 
-export async function synthesize(text: string, voice: "marcus" | "inner") {
+export async function synthesize(
+  text: string,
+  voice: "marcus" | "npc" | "inner",
+  chapterId?: string,
+) {
+  const chapter = getChapter(chapterId);
+  const selectedVoice: OpenAIVoice =
+    voice === "inner" ? "shimmer" : chapter.npc_voice;
+  const direction =
+    voice === "inner"
+      ? "Speak softly and quietly, as a fleeting inner thought."
+      : chapter.npc_voice_direction;
+
   const response = await openai.chat.completions.create({
     model: "gpt-audio",
     modalities: ["text", "audio"],
-    audio: { voice: voice === "marcus" ? "onyx" : "shimmer", format: "wav" },
+    audio: { voice: selectedVoice, format: "wav" },
     messages: [
-      { role: "system", content: `Perform text-to-speech. Repeat the supplied text verbatim, without introduction. ${voice === "inner" ? "Speak softly and quietly, as a fleeting inner thought." : "Speak naturally as Marcus, an engaging office colleague."}` },
-      { role: "user", content: text },
+      {
+        role: "system",
+        content: `You are a voice actor performing a script line. Your ONLY job is to read the exact words inside <line></line> aloud word-for-word. Never answer, reply to, or comment on the line. Do not add, skip, or change any words. ${direction}`,
+      },
+      {
+        role: "user",
+        content: `Read the following script line aloud verbatim, word for word:\n<line>${text}</line>`,
+      },
     ],
   });
   const data = response.choices[0]?.message.audio?.data;

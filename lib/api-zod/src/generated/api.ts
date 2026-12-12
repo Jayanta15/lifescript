@@ -12,14 +12,58 @@ export const HealthCheckResponse = zod.object({
 })
 
 
+export const ListChaptersResponseItem = zod.object({
+  "id": zod.string(),
+  "number": zod.int(),
+  "track": zod.enum(['tutorial', 'markets', 'corporate', 'founders']),
+  "title": zod.string(),
+  "berne_game": zod.string(),
+  "category": zod.string(),
+  "npc_name": zod.string(),
+  "npc_role": zod.string(),
+  "npc_initial": zod.string(),
+  "setting": zod.string(),
+  "cta_label": zod.string(),
+  "intro_paragraphs": zod.array(zod.string()),
+  "driver": zod.string(),
+  "injunction": zod.string(),
+  "program": zod.string(),
+  "decision_lens_title": zod.string(),
+  "decision_lens_summary": zod.string(),
+  "game_theory_hook": zod.string(),
+  "old_script": zod.string(),
+  "win_summary": zod.string(),
+  "loss_summary": zod.string()
+})
+export const ListChaptersResponse = zod.array(ListChaptersResponseItem)
+
+
+export const StartSessionBody = zod.object({
+  "chapter_id": zod.string().optional(),
+  "profile": zod.enum(['tutorial', 'markets', 'corporate', 'founders']).optional()
+})
+
 export const StartSessionResponse = zod.object({
   "session_id": zod.string(),
+  "chapter_id": zod.string(),
   "autonomy": zod.number(),
   "turn_count": zod.int(),
   "status": zod.enum(['playing', 'won', 'ended']),
   "messages": zod.array(zod.object({
   "role": zod.enum(['user', 'assistant']),
   "content": zod.string()
+})),
+  "turn_history": zod.array(zod.object({
+  "turn_number": zod.int(),
+  "player_line": zod.string(),
+  "npc_reply": zod.string(),
+  "detected_ego_state": zod.enum(['Adapted Child', 'Critical Parent', 'Rebellious Child', 'Grounded Adult']),
+  "autonomy_delta": zod.number(),
+  "autonomy_after": zod.number(),
+  "script_broken": zod.boolean(),
+  "coaching_tip": zod.string(),
+  "decision_insight": zod.string().optional(),
+  "pro_phrasing": zod.string().optional()
 })),
   "inner_voice_whisper": zod.string(),
   "session_cost_usd": zod.number(),
@@ -33,12 +77,25 @@ export const GetSessionParams = zod.object({
 
 export const GetSessionResponse = zod.object({
   "session_id": zod.string(),
+  "chapter_id": zod.string(),
   "autonomy": zod.number(),
   "turn_count": zod.int(),
   "status": zod.enum(['playing', 'won', 'ended']),
   "messages": zod.array(zod.object({
   "role": zod.enum(['user', 'assistant']),
   "content": zod.string()
+})),
+  "turn_history": zod.array(zod.object({
+  "turn_number": zod.int(),
+  "player_line": zod.string(),
+  "npc_reply": zod.string(),
+  "detected_ego_state": zod.enum(['Adapted Child', 'Critical Parent', 'Rebellious Child', 'Grounded Adult']),
+  "autonomy_delta": zod.number(),
+  "autonomy_after": zod.number(),
+  "script_broken": zod.boolean(),
+  "coaching_tip": zod.string(),
+  "decision_insight": zod.string().optional(),
+  "pro_phrasing": zod.string().optional()
 })),
   "inner_voice_whisper": zod.string(),
   "session_cost_usd": zod.number(),
@@ -69,12 +126,25 @@ export const SubmitTurnBody = zod.object({
 export const SubmitTurnResponse = zod.object({
   "session": zod.object({
   "session_id": zod.string(),
+  "chapter_id": zod.string(),
   "autonomy": zod.number(),
   "turn_count": zod.int(),
   "status": zod.enum(['playing', 'won', 'ended']),
   "messages": zod.array(zod.object({
   "role": zod.enum(['user', 'assistant']),
   "content": zod.string()
+})),
+  "turn_history": zod.array(zod.object({
+  "turn_number": zod.int(),
+  "player_line": zod.string(),
+  "npc_reply": zod.string(),
+  "detected_ego_state": zod.enum(['Adapted Child', 'Critical Parent', 'Rebellious Child', 'Grounded Adult']),
+  "autonomy_delta": zod.number(),
+  "autonomy_after": zod.number(),
+  "script_broken": zod.boolean(),
+  "coaching_tip": zod.string(),
+  "decision_insight": zod.string().optional(),
+  "pro_phrasing": zod.string().optional()
 })),
   "inner_voice_whisper": zod.string(),
   "session_cost_usd": zod.number(),
@@ -86,10 +156,13 @@ export const SubmitTurnResponse = zod.object({
   "autonomy_delta": zod.number(),
   "inner_voice_whisper": zod.string(),
   "npc_reply": zod.string(),
-  "coaching_tip": zod.string()
+  "coaching_tip": zod.string(),
+  "decision_insight": zod.string().optional(),
+  "pro_phrasing": zod.string().optional()
 }),
   "trace": zod.object({
   "session_id": zod.string(),
+  "chapter_id": zod.string().optional(),
   "turn_id": zod.string(),
   "timestamp": zod.string(),
   "raw_transcript": zod.string(),
@@ -115,7 +188,9 @@ export const SubmitTurnResponse = zod.object({
   "autonomy_delta": zod.number(),
   "inner_voice_whisper": zod.string(),
   "npc_reply": zod.string(),
-  "coaching_tip": zod.string()
+  "coaching_tip": zod.string(),
+  "decision_insight": zod.string().optional(),
+  "pro_phrasing": zod.string().optional()
 }).optional(),
   "feedback": zod.union([zod.literal('up'),zod.literal('down'),zod.literal(null)]).nullable(),
   "timing_status": zod.enum(['awaiting_playback', 'playing', 'text_only', 'playback_failed', 'failed']),
@@ -132,6 +207,7 @@ export const SubmitTurnResponse = zod.object({
 
 export const GetTracesResponseItem = zod.object({
   "session_id": zod.string(),
+  "chapter_id": zod.string().optional(),
   "turn_id": zod.string(),
   "timestamp": zod.string(),
   "raw_transcript": zod.string(),
@@ -157,7 +233,9 @@ export const GetTracesResponseItem = zod.object({
   "autonomy_delta": zod.number(),
   "inner_voice_whisper": zod.string(),
   "npc_reply": zod.string(),
-  "coaching_tip": zod.string()
+  "coaching_tip": zod.string(),
+  "decision_insight": zod.string().optional(),
+  "pro_phrasing": zod.string().optional()
 }).optional(),
   "feedback": zod.union([zod.literal('up'),zod.literal('down'),zod.literal(null)]).nullable(),
   "timing_status": zod.enum(['awaiting_playback', 'playing', 'text_only', 'playback_failed', 'failed']),
@@ -186,6 +264,7 @@ export const UpdateTraceBody = zod.object({
 
 export const UpdateTraceResponse = zod.object({
   "session_id": zod.string(),
+  "chapter_id": zod.string().optional(),
   "turn_id": zod.string(),
   "timestamp": zod.string(),
   "raw_transcript": zod.string(),
@@ -211,7 +290,9 @@ export const UpdateTraceResponse = zod.object({
   "autonomy_delta": zod.number(),
   "inner_voice_whisper": zod.string(),
   "npc_reply": zod.string(),
-  "coaching_tip": zod.string()
+  "coaching_tip": zod.string(),
+  "decision_insight": zod.string().optional(),
+  "pro_phrasing": zod.string().optional()
 }).optional(),
   "feedback": zod.union([zod.literal('up'),zod.literal('down'),zod.literal(null)]).nullable(),
   "timing_status": zod.enum(['awaiting_playback', 'playing', 'text_only', 'playback_failed', 'failed']),
@@ -229,12 +310,94 @@ export const generateSpeechBodyTextMax = 500;
 
 export const GenerateSpeechBody = zod.object({
   "text": zod.string().min(generateSpeechBodyTextMin).max(generateSpeechBodyTextMax),
-  "voice": zod.enum(['marcus', 'inner'])
+  "voice": zod.enum(['marcus', 'npc', 'inner']),
+  "chapter_id": zod.string().optional()
 })
 
 export const GenerateSpeechResponse = zod.object({
   "audio_base64": zod.string(),
   "audio_mime": zod.string()
+})
+
+
+export const GetAnalyticsSummaryQueryParams = zod.object({
+  "profile": zod.enum(['tutorial', 'markets', 'corporate', 'founders']).optional()
+})
+
+export const GetAnalyticsSummaryResponse = zod.object({
+  "total_sessions": zod.int(),
+  "active_sessions": zod.int(),
+  "total_turns": zod.int(),
+  "rewrite_rate": zod.number(),
+  "avg_final_autonomy": zod.number(),
+  "most_common_trap": zod.string().nullable(),
+  "ego_state_breakdown": zod.array(zod.object({
+  "ego_state": zod.string(),
+  "count": zod.int(),
+  "pct": zod.number()
+})),
+  "pressure_habits": zod.object({
+  "avg_apologies_per_turn": zod.number(),
+  "avg_fillers_per_turn": zod.number(),
+  "avg_words_per_turn": zod.number(),
+  "win_avg_apologies": zod.number(),
+  "loss_avg_apologies": zod.number(),
+  "win_avg_fillers": zod.number(),
+  "loss_avg_fillers": zod.number(),
+  "voice_turn_pct": zod.number()
+}),
+  "by_profile": zod.array(zod.object({
+  "profile": zod.string(),
+  "completed_sessions": zod.int(),
+  "rewrite_rate": zod.number(),
+  "avg_final_autonomy": zod.number(),
+  "most_common_trap": zod.string().nullable()
+})),
+  "by_chapter": zod.array(zod.object({
+  "chapter_id": zod.string(),
+  "title": zod.string(),
+  "track": zod.string(),
+  "berne_game": zod.string(),
+  "completed_sessions": zod.int(),
+  "rewrite_rate": zod.number(),
+  "avg_final_autonomy": zod.number(),
+  "most_common_trap": zod.string().nullable(),
+  "avg_apologies_per_turn": zod.number(),
+  "avg_fillers_per_turn": zod.number()
+})),
+  "subscriber_count": zod.int()
+})
+
+
+export const GetChapterBenchmarkParams = zod.object({
+  "chapterId": zod.coerce.string()
+})
+
+export const GetChapterBenchmarkResponse = zod.object({
+  "chapter_id": zod.string(),
+  "completed_sessions": zod.int(),
+  "enough_data": zod.boolean(),
+  "rewrite_rate": zod.number(),
+  "avg_final_autonomy": zod.number(),
+  "most_common_trap": zod.string().nullable(),
+  "avg_apologies_per_turn": zod.number(),
+  "avg_fillers_per_turn": zod.number()
+})
+
+
+export const subscribeBenchmarkBodyEmailMax = 254;
+
+
+
+export const SubscribeBenchmarkBody = zod.object({
+  "email": zod.email().max(subscribeBenchmarkBodyEmailMax),
+  "profile": zod.enum(['tutorial', 'markets', 'corporate', 'founders']),
+  "chapter_id": zod.string().optional()
+})
+
+export const SubscribeBenchmarkResponse = zod.object({
+  "subscribed": zod.boolean(),
+  "message": zod.string()
 })
 
 

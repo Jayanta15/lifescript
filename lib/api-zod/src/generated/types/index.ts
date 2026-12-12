@@ -5,14 +5,29 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './analyticsSummary';
+export * from './benchmarkSubscribeInput';
+export * from './benchmarkSubscribeInputProfile';
+export * from './benchmarkSubscribeResult';
+export * from './chapterBenchmark';
+export * from './chapterStat';
+export * from './chapterSummary';
+export * from './chapterSummaryTrack';
+export * from './egoStateStat';
 export * from './evaluation';
 export * from './evaluationDetectedEgoState';
 export * from './gameSession';
 export * from './gameSessionStatus';
+export * from './getAnalyticsSummaryParams';
+export * from './getAnalyticsSummaryProfile';
 export * from './healthStatus';
 export * from './heuristics';
 export * from './message';
 export * from './messageRole';
+export * from './pressureHabits';
+export * from './profileStat';
+export * from './sessionStartInput';
+export * from './sessionStartInputProfile';
 export * from './speechInput';
 export * from './speechInputVoice';
 export * from './speechResult';
@@ -22,6 +37,8 @@ export * from './traceUpdateTimingStatus';
 export * from './turnInput';
 export * from './turnInputInputMode';
 export * from './turnResult';
+export * from './turnReview';
+export * from './turnReviewDetectedEgoState';
 export * from './turnTrace';
 export * from './turnTraceFeedback';
 export * from './turnTraceGuardrailStatus';

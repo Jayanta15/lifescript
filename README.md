@@ -1,9 +1,9 @@
-# MyScript
+# Life Script
 
 **A voice AI application exploring schema-validated LLM evaluations,
 speech heuristics, response guardrails, and end-to-end turn observability.**
 
-MyScript uses a short boundary-setting narrative as a concrete testbed for
+Life Script uses a short boundary-setting narrative as a concrete testbed for
 evaluating spoken responses. Chapter 1, **The Friday 5 PM Favor**, places the
 player opposite Marcus, a colleague trying to hand over his unfinished
 presentation before a long weekend. Each response produces a structured

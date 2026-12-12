@@ -8,6 +8,55 @@ export interface HealthStatus {
   status: string;
 }
 
+export type ChapterSummaryTrack = typeof ChapterSummaryTrack[keyof typeof ChapterSummaryTrack];
+
+
+export const ChapterSummaryTrack = {
+  tutorial: 'tutorial',
+  markets: 'markets',
+  corporate: 'corporate',
+  founders: 'founders',
+} as const;
+
+export interface ChapterSummary {
+  id: string;
+  number: number;
+  track: ChapterSummaryTrack;
+  title: string;
+  berne_game: string;
+  category: string;
+  npc_name: string;
+  npc_role: string;
+  npc_initial: string;
+  setting: string;
+  cta_label: string;
+  intro_paragraphs: string[];
+  driver: string;
+  injunction: string;
+  program: string;
+  decision_lens_title: string;
+  decision_lens_summary: string;
+  game_theory_hook: string;
+  old_script: string;
+  win_summary: string;
+  loss_summary: string;
+}
+
+export type SessionStartInputProfile = typeof SessionStartInputProfile[keyof typeof SessionStartInputProfile];
+
+
+export const SessionStartInputProfile = {
+  tutorial: 'tutorial',
+  markets: 'markets',
+  corporate: 'corporate',
+  founders: 'founders',
+} as const;
+
+export interface SessionStartInput {
+  chapter_id?: string;
+  profile?: SessionStartInputProfile;
+}
+
 export type EvaluationDetectedEgoState = typeof EvaluationDetectedEgoState[keyof typeof EvaluationDetectedEgoState];
 
 
@@ -25,6 +74,31 @@ export interface Evaluation {
   inner_voice_whisper: string;
   npc_reply: string;
   coaching_tip: string;
+  decision_insight?: string;
+  pro_phrasing?: string;
+}
+
+export type TurnReviewDetectedEgoState = typeof TurnReviewDetectedEgoState[keyof typeof TurnReviewDetectedEgoState];
+
+
+export const TurnReviewDetectedEgoState = {
+  Adapted_Child: 'Adapted Child',
+  Critical_Parent: 'Critical Parent',
+  Rebellious_Child: 'Rebellious Child',
+  Grounded_Adult: 'Grounded Adult',
+} as const;
+
+export interface TurnReview {
+  turn_number: number;
+  player_line: string;
+  npc_reply: string;
+  detected_ego_state: TurnReviewDetectedEgoState;
+  autonomy_delta: number;
+  autonomy_after: number;
+  script_broken: boolean;
+  coaching_tip: string;
+  decision_insight?: string;
+  pro_phrasing?: string;
 }
 
 export type MessageRole = typeof MessageRole[keyof typeof MessageRole];
@@ -51,10 +125,12 @@ export const GameSessionStatus = {
 
 export interface GameSession {
   session_id: string;
+  chapter_id: string;
   autonomy: number;
   turn_count: number;
   status: GameSessionStatus;
   messages: Message[];
+  turn_history: TurnReview[];
   inner_voice_whisper: string;
   session_cost_usd: number;
   redecision?: string;
@@ -122,6 +198,7 @@ export const TurnTraceTimingStatus = {
 
 export interface TurnTrace {
   session_id: string;
+  chapter_id?: string;
   turn_id: string;
   timestamp: string;
   raw_transcript: string;
@@ -189,6 +266,7 @@ export type SpeechInputVoice = typeof SpeechInputVoice[keyof typeof SpeechInputV
 
 export const SpeechInputVoice = {
   marcus: 'marcus',
+  npc: 'npc',
   inner: 'inner',
 } as const;
 
@@ -199,10 +277,114 @@ export interface SpeechInput {
      */
   text: string;
   voice: SpeechInputVoice;
+  chapter_id?: string;
 }
 
 export interface SpeechResult {
   audio_base64: string;
   audio_mime: string;
 }
+
+export interface EgoStateStat {
+  ego_state: string;
+  count: number;
+  pct: number;
+}
+
+export interface PressureHabits {
+  avg_apologies_per_turn: number;
+  avg_fillers_per_turn: number;
+  avg_words_per_turn: number;
+  win_avg_apologies: number;
+  loss_avg_apologies: number;
+  win_avg_fillers: number;
+  loss_avg_fillers: number;
+  voice_turn_pct: number;
+}
+
+export interface ProfileStat {
+  profile: string;
+  completed_sessions: number;
+  rewrite_rate: number;
+  avg_final_autonomy: number;
+  /** @nullable */
+  most_common_trap: string | null;
+}
+
+export interface ChapterStat {
+  chapter_id: string;
+  title: string;
+  track: string;
+  berne_game: string;
+  completed_sessions: number;
+  rewrite_rate: number;
+  avg_final_autonomy: number;
+  /** @nullable */
+  most_common_trap: string | null;
+  avg_apologies_per_turn: number;
+  avg_fillers_per_turn: number;
+}
+
+export interface AnalyticsSummary {
+  total_sessions: number;
+  active_sessions: number;
+  total_turns: number;
+  rewrite_rate: number;
+  avg_final_autonomy: number;
+  /** @nullable */
+  most_common_trap: string | null;
+  ego_state_breakdown: EgoStateStat[];
+  pressure_habits: PressureHabits;
+  by_profile: ProfileStat[];
+  by_chapter: ChapterStat[];
+  subscriber_count: number;
+}
+
+export interface ChapterBenchmark {
+  chapter_id: string;
+  completed_sessions: number;
+  enough_data: boolean;
+  rewrite_rate: number;
+  avg_final_autonomy: number;
+  /** @nullable */
+  most_common_trap: string | null;
+  avg_apologies_per_turn: number;
+  avg_fillers_per_turn: number;
+}
+
+export type BenchmarkSubscribeInputProfile = typeof BenchmarkSubscribeInputProfile[keyof typeof BenchmarkSubscribeInputProfile];
+
+
+export const BenchmarkSubscribeInputProfile = {
+  tutorial: 'tutorial',
+  markets: 'markets',
+  corporate: 'corporate',
+  founders: 'founders',
+} as const;
+
+export interface BenchmarkSubscribeInput {
+  /** @maxLength 254 */
+  email: string;
+  profile: BenchmarkSubscribeInputProfile;
+  chapter_id?: string;
+}
+
+export interface BenchmarkSubscribeResult {
+  subscribed: boolean;
+  message: string;
+}
+
+export type GetAnalyticsSummaryParams = {
+  profile?: GetAnalyticsSummaryProfile;
+};
+
+export type GetAnalyticsSummaryProfile = typeof GetAnalyticsSummaryProfile[keyof typeof GetAnalyticsSummaryProfile];
+
+
+export const GetAnalyticsSummaryProfile = {
+  tutorial: 'tutorial',
+  markets: 'markets',
+  corporate: 'corporate',
+  founders: 'founders',
+} as const;
 

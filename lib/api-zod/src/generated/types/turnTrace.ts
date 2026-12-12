@@ -12,6 +12,7 @@ import type { TurnTraceTimingStatus } from './turnTraceTimingStatus';
 
 export interface TurnTrace {
   session_id: string;
+  chapter_id?: string;
   turn_id: string;
   timestamp: string;
   raw_transcript: string;

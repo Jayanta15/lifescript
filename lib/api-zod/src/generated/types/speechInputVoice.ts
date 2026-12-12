@@ -10,5 +10,6 @@ export type SpeechInputVoice = typeof SpeechInputVoice[keyof typeof SpeechInputV
 
 export const SpeechInputVoice = {
   marcus: 'marcus',
+  npc: 'npc',
   inner: 'inner',
 } as const;
