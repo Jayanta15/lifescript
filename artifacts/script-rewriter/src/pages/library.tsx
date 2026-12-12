@@ -311,7 +311,7 @@ export default function Library() {
         )}
 
         <p className="mt-16 max-w-lg font-mono text-[10px] leading-relaxed text-muted-foreground/80" data-testid="text-disclaimer">
-          An educational decision-making and communication practice space inspired by Transactional Analysis, Thinking in Bets, and Fooled by Randomness. Not therapy, and not a substitute for a licensed professional.
+          An educational decision-making and communication practice space. Not therapy, and not a substitute for a licensed professional.
         </p>
       </main>
 

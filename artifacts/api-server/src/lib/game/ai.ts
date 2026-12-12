@@ -1,15 +1,27 @@
 import OpenAI from "openai";
 import { getChapter, type OpenAIVoice } from "./chapters";
 
-// Same server-only client configuration as the Replit OpenAI integration.
+// Works with standard OPENAI_API_KEY on any host, and falls back to Replit AI Integrations when present.
+const apiKey =
+  process.env.OPENAI_API_KEY ?? process.env.AI_INTEGRATIONS_OPENAI_API_KEY;
+const baseURL =
+  process.env.OPENAI_BASE_URL ??
+  (process.env.OPENAI_API_KEY
+    ? undefined
+    : process.env.AI_INTEGRATIONS_OPENAI_BASE_URL);
+
 export const openai = new OpenAI({
-  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
-  baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+  apiKey,
+  ...(baseURL ? { baseURL } : {}),
   timeout: 45000,
   maxRetries: 2,
 });
 
-export const MODEL = "gpt-6.1-sol";
+export const MODEL =
+  process.env.OPENAI_MODEL ??
+  (process.env.OPENAI_API_KEY ? "gpt-4.1" : "gpt-6.1-sol");
+
+export const AUDIO_MODEL = process.env.OPENAI_AUDIO_MODEL ?? "gpt-audio";
 
 export async function synthesize(
   text: string,
@@ -25,7 +37,7 @@ export async function synthesize(
       : chapter.npc_voice_direction;
 
   const response = await openai.chat.completions.create({
-    model: "gpt-audio",
+    model: AUDIO_MODEL,
     modalities: ["text", "audio"],
     audio: { voice: selectedVoice, format: "wav" },
     messages: [

@@ -596,7 +596,7 @@ export default function ChapterOne() {
               <span className="font-mono text-[11px] text-muted-foreground">Five turns. Stay calm, clear, grounded.</span>
             </div>
             <p className="mt-16 max-w-md font-mono text-[10px] leading-relaxed text-muted-foreground/80" data-testid="text-disclaimer">
-              Educational practice inspired by Transactional Analysis and decision science. Concepts unlock after you finish the scene. Not therapy.
+              Educational decision-making and communication practice. Concepts unlock after you finish the scene. Not therapy.
             </p>
           </section>
         )}

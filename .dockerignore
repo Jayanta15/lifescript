@@ -1,0 +1,11 @@
+node_modules
+.git
+.env
+.env.*
+!.env.example
+.agents
+.local
+attached_assets
+generated-artifacts
+**/dist
+*.tsbuildinfo
