@@ -6,6 +6,7 @@ node_modules
 .agents
 .local
 attached_assets
+backups
 generated-artifacts
 **/dist
 *.tsbuildinfo

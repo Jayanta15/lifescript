@@ -61,6 +61,7 @@ Thumbs.db
 !.env.sample
 .agents/
 
-# Generated artifacts and uploads are not application source
+# Generated artifacts, backups, and uploads are not application source
 /generated-artifacts/
 /attached_assets/
+backups/

@@ -11,29 +11,10 @@ if (Number.isNaN(port) || port <= 0) {
 }
 
 const basePath = process.env.BASE_PATH ?? '/';
-const isReplit = process.env.REPL_ID !== undefined;
 
 export default defineConfig({
   base: basePath,
-  plugins: [
-    react(),
-    tailwindcss(),
-    ...(process.env.NODE_ENV !== 'production' && isReplit
-      ? [
-          await import('@replit/vite-plugin-runtime-error-modal').then((m) =>
-            m.default(),
-          ),
-          await import('@replit/vite-plugin-cartographer').then((m) =>
-            m.cartographer({
-              root: path.resolve(import.meta.dirname, '..'),
-            }),
-          ),
-          await import('@replit/vite-plugin-dev-banner').then((m) =>
-            m.devBanner(),
-          ),
-        ]
-      : []),
-  ],
+  plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, 'src'),
@@ -56,16 +37,12 @@ export default defineConfig({
     strictPort: true,
     host: '0.0.0.0',
     allowedHosts: true,
-    ...(!isReplit
-      ? {
-          proxy: {
-            '/api': {
-              target: process.env.API_URL ?? 'http://localhost:8080',
-              changeOrigin: true,
-            },
-          },
-        }
-      : {}),
+    proxy: {
+      '/api': {
+        target: process.env.API_URL ?? 'http://localhost:8080',
+        changeOrigin: true,
+      },
+    },
     fs: {
       strict: true,
     },

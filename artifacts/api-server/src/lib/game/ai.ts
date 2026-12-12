@@ -1,7 +1,7 @@
 import OpenAI from "openai";
 import { getChapter, type OpenAIVoice } from "./chapters";
 
-// Works with standard OPENAI_API_KEY on any host, and falls back to Replit AI Integrations when present.
+// Read standard OpenAI credentials first; fall back to Replit AI Integrations only when missing.
 const apiKey =
   process.env.OPENAI_API_KEY ?? process.env.AI_INTEGRATIONS_OPENAI_API_KEY;
 const baseURL =
@@ -17,11 +17,8 @@ export const openai = new OpenAI({
   maxRetries: 2,
 });
 
-export const MODEL =
-  process.env.OPENAI_MODEL ??
-  (process.env.OPENAI_API_KEY ? "gpt-4.1" : "gpt-6.1-sol");
-
-export const AUDIO_MODEL = process.env.OPENAI_AUDIO_MODEL ?? "gpt-audio";
+export const MODEL = process.env.EVAL_MODEL ?? "gpt-6.1-sol";
+export const AUDIO_MODEL = process.env.AUDIO_MODEL ?? "gpt-audio";
 
 export async function synthesize(
   text: string,
